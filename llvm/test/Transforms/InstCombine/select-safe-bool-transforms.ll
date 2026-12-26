@@ -507,6 +507,24 @@ define <2 x i1> @PR50500_falseval(<2 x i1> %a, <2 x i1> %b) {
   ret <2 x i1> %r
 }
 
+; Lane 1 of %c and lane 1 of %d read different bits of %b.
+define <8 x i1> @neg_bitextract_implied_poison_vector(b64 %b) {
+; CHECK-LABEL: @neg_bitextract_implied_poison_vector(
+; CHECK-NEXT:    [[V:%.*]] = bitcast b64 [[B:%.*]] to <8 x i8>
+; CHECK-NEXT:    [[C:%.*]] = trunc <8 x i8> [[V]] to <8 x i1>
+; CHECK-NEXT:    [[E:%.*]] = bitextract b8, b64 [[B]], i32 0
+; CHECK-NEXT:    [[D:%.*]] = bitcast b8 [[E]] to <8 x i1>
+; CHECK-NEXT:    [[R:%.*]] = select <8 x i1> [[C]], <8 x i1> [[D]], <8 x i1> zeroinitializer
+; CHECK-NEXT:    ret <8 x i1> [[R]]
+;
+  %v = bitcast b64 %b to <8 x i8>
+  %c = trunc <8 x i8> %v to <8 x i1>
+  %e = bitextract b8, b64 %b, i32 0
+  %d = bitcast b8 %e to <8 x i1>
+  %r = select <8 x i1> %c, <8 x i1> %d, <8 x i1> zeroinitializer
+  ret <8 x i1> %r
+}
+
 !0 = !{!"function_entry_count", i64 1000}
 !1 = !{!"branch_weights", i32 2, i32 3}
 !2 = !{!"branch_weights", i32 5, i32 7}
